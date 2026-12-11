@@ -4,5 +4,6 @@ __pycache__/
 venv/
 .env
 data/leads.jsonl
+data/reviews.jsonl
 .DS_Store
 *.log

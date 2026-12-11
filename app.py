@@ -19,6 +19,7 @@ from urllib.parse import quote, unquote
 
 from fastapi import FastAPI, Form, HTTPException, Request
 from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse, Response
+from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
@@ -28,8 +29,11 @@ from data.services import SERVICE_LIST, SERVICES
 
 BASE_DIR = Path(__file__).resolve().parent
 LEADS_PATH = BASE_DIR / "data" / "leads.jsonl"
+REVIEWS_PATH = BASE_DIR / "data" / "reviews.jsonl"
+_REVIEW_CACHE: tuple[float, list[dict]] | None = None
 CONTENT_UPDATED = "2026-11-29"
-EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+EMAIL_RE = re.compile(r"^[^@\s<>]+@[^@\s<>]+\.[^@\s<>]+$")
+MARKUP_RE = re.compile(r"[<>]")
 ZIP_RE = re.compile(r"^\d{5}$")
 BOT_RE = re.compile(
     r"bot|crawl|spider|slurp|facebookexternalhit|embedly|quora link preview|"
@@ -61,6 +65,8 @@ REQUIRED_SERVICE_KEYS = {
     "permit_note",
     "typical_duration",
     "project_types",
+    "image",
+    "image_alt",
 }
 REQUIRED_LOCATION_KEYS = {
     "slug",
@@ -89,6 +95,7 @@ app = FastAPI(
     openapi_url=None,
 )
 templates = Jinja2Templates(directory=str(BASE_DIR / "templates"))
+app.mount("/static", StaticFiles(directory=str(BASE_DIR / "static")), name="static")
 _RATE_HITS: dict[str, list[float]] = {}
 
 
@@ -178,6 +185,10 @@ def ctx(request: Request, **extra) -> dict:
         "schema_json": None,
         "noindex": False,
         "homepage_faqs": HOMEPAGE_FAQS,
+        "approved_reviews": approved_reviews(),
+        "google_review_url": google_review_url(),
+        "review_message": None,
+        "review_ok": False,
     }
     base.update(extra)
     return base
@@ -328,7 +339,7 @@ def business_node(site: str, city: dict | None = None) -> dict:
             }
             for item in LOCATION_LIST
         ]
-    return {
+    node = {
         "@type": "HomeAndConstructionBusiness",
         "@id": f"{site}/#business",
         "name": COMPANY["name"],
@@ -352,6 +363,18 @@ def business_node(site: str, city: dict | None = None) -> dict:
             "full interior renovations. Serving Metro Atlanta & North/Central Georgia (100+ Mile Radius)."
         ),
     }
+    published = approved_reviews()
+    if published:
+        average = sum(item["rating"] for item in published) / len(published)
+        node["aggregateRating"] = {
+            "@type": "AggregateRating",
+            "ratingValue": round(average, 1),
+            "reviewCount": len(published),
+            "bestRating": 5,
+            "worstRating": 1,
+        }
+        node["review"] = [review_schema(site, item) for item in published]
+    return node
 
 
 def service_node(site: str, service: dict, city: dict | None, page_url: str, description: str) -> dict:
@@ -513,15 +536,20 @@ def detected_city(request: Request, city: str | None = None) -> dict:
     return city_match_payload(match_location(lookup_ip_city(ip)))
 
 
-def allow_request(ip: str, limit: int = 5, window: int = 600) -> bool:
+def allow_request(ip: str, limit: int = 5, window: int = 600, bucket: str = "estimate") -> bool:
     now = time.time()
-    hits = [stamp for stamp in _RATE_HITS.get(ip, []) if now - stamp < window]
+    key = f"{bucket}:{ip}"
+    hits = [stamp for stamp in _RATE_HITS.get(key, []) if now - stamp < window]
     if len(hits) >= limit:
-        _RATE_HITS[ip] = hits
+        _RATE_HITS[key] = hits
         return False
     hits.append(now)
-    _RATE_HITS[ip] = hits
+    _RATE_HITS[key] = hits
     return True
+
+
+def strip_markup(value: str) -> str:
+    return MARKUP_RE.sub("", value)
 
 
 def clean_text(value: str, limit: int) -> str:
@@ -550,6 +578,136 @@ def phone_digits(value: str) -> str:
 
 def format_phone(digits: str) -> str:
     return f"{digits[0:3]}-{digits[3:6]}-{digits[6:10]}"
+
+
+def google_review_url() -> str:
+    url = os.getenv("GOOGLE_REVIEW_URL", "").strip()
+    if url.startswith("https://") or url.startswith("http://"):
+        return url
+    return ""
+
+
+def public_review(row: dict) -> dict | None:
+    if row.get("status") != "approved":
+        return None
+    try:
+        rating = int(row.get("rating"))
+    except (TypeError, ValueError):
+        return None
+    if rating not in {1, 2, 3, 4, 5}:
+        return None
+    name = strip_markup(str(row.get("name") or "")).strip()
+    city = strip_markup(str(row.get("city") or "")).strip()
+    trade = strip_markup(str(row.get("service_title") or "")).strip()
+    comment = strip_markup(str(row.get("comment") or "")).strip()
+    received_at = str(row.get("received_at") or "")
+    if not name or not city or not trade:
+        return None
+    return {
+        "name": name,
+        "city": city,
+        "service_title": trade,
+        "rating": rating,
+        "comment": comment,
+        "received_at": received_at,
+    }
+
+
+def approved_reviews() -> list[dict]:
+    global _REVIEW_CACHE
+    if not REVIEWS_PATH.exists():
+        return []
+    mtime = REVIEWS_PATH.stat().st_mtime
+    if _REVIEW_CACHE is not None and _REVIEW_CACHE[0] == mtime:
+        return _REVIEW_CACHE[1]
+    published: list[dict] = []
+    try:
+        lines = REVIEWS_PATH.read_text(encoding="utf-8").splitlines()
+    except OSError:
+        logger.exception("Could not read customer reviews.")
+        return []
+    for line in lines:
+        if not line.strip():
+            continue
+        try:
+            row = json.loads(line)
+        except json.JSONDecodeError:
+            logger.warning("Skipped an unreadable review row.")
+            continue
+        if not isinstance(row, dict):
+            continue
+        review = public_review(row)
+        if review is not None:
+            published.append(review)
+    published.sort(key=lambda item: item["received_at"], reverse=True)
+    _REVIEW_CACHE = (mtime, published)
+    return published
+
+
+def review_schema(site: str, item: dict) -> dict:
+    review = {
+        "@type": "Review",
+        "author": {"@type": "Person", "name": item["name"]},
+        "reviewRating": {
+            "@type": "Rating",
+            "ratingValue": item["rating"],
+            "bestRating": 5,
+            "worstRating": 1,
+        },
+        "reviewBody": item["comment"],
+        "itemReviewed": {"@id": f"{site}/#business"},
+    }
+    published_on = item["received_at"][:10]
+    if re.fullmatch(r"\d{4}-\d{2}-\d{2}", published_on):
+        review["datePublished"] = published_on
+    return review
+
+
+def save_review(review: dict) -> None:
+    global _REVIEW_CACHE
+    logger.info("Customer review %s", json.dumps(review, ensure_ascii=False))
+    try:
+        REVIEWS_PATH.parent.mkdir(parents=True, exist_ok=True)
+        with REVIEWS_PATH.open("a", encoding="utf-8") as handle:
+            handle.write(json.dumps(review, ensure_ascii=False) + "\n")
+        _REVIEW_CACHE = None
+    except OSError:
+        logger.exception("Could not append the customer review to disk. The review is in the log.")
+
+
+def reviews_page_schema(request: Request) -> str:
+    site = site_base(request)
+    page_url = f"{site}/reviews"
+    return graph(
+        business_node(site),
+        breadcrumb_node(site, [("Home", f"{site}/"), ("Reviews", page_url)]),
+    )
+
+
+def review_page_context(request: Request, message: str | None = None, ok: bool = False) -> dict:
+    return ctx(
+        request,
+        page_title="Customer Reviews | Solid Remodeling & Reconstruction LLC",
+        meta_description=(
+            "Customer reviews for Solid Remodeling & Reconstruction LLC in Smyrna and Marietta. "
+            "Share a kitchen, bath, roof, or reconstruction project. Call 470-684-7415."
+        ),
+        canonical_path="/reviews",
+        review_message=message,
+        review_ok=ok,
+        schema_json=reviews_page_schema(request),
+    )
+
+
+def respond_review(request: Request, ok: bool, message: str, status_code: int):
+    if request.headers.get("x-requested-with") == "fetch":
+        return JSONResponse({"ok": ok, "message": message}, status_code=status_code)
+    return render(
+        request,
+        "reviews.html",
+        review_page_context(request, message, ok),
+        status_code=status_code,
+    )
 
 
 def save_lead(lead: dict) -> None:
@@ -611,7 +769,11 @@ def robots(request: Request) -> Response:
 @app.get("/sitemap.xml", include_in_schema=False)
 def sitemap(request: Request) -> Response:
     base = site_base(request)
-    entries: list[tuple[str, str, str]] = [("/", "1.0", "weekly"), ("/service-areas", "0.8", "monthly")]
+    entries: list[tuple[str, str, str]] = [
+        ("/", "1.0", "weekly"),
+        ("/reviews", "0.6", "weekly"),
+        ("/service-areas", "0.8", "monthly"),
+    ]
     for service in SERVICE_LIST:
         entries.append((f"/services/{service['slug']}", "0.9", "monthly"))
     for city in LOCATION_LIST:
@@ -800,16 +962,17 @@ async def estimate_request(
             429,
         )
 
-    clean_name = clean_text(name, 80).replace("<", "").replace(">", "")
-    clean_email = clean_text(email, 120).replace(" ", "")
-    clean_details = clean_text(details, 2000)
+    clean_name = strip_markup(clean_text(name, 80))
+    email_text = clean_text(email, 120).replace(" ", "")
+    clean_email = strip_markup(email_text)
+    clean_details = strip_markup(clean_text(details, 2000))
     digits = phone_digits(phone)
     problems: list[str] = []
     if not 2 <= len(clean_name) <= 80:
         problems.append("Enter your name.")
     if len(digits) != 10:
         problems.append("Enter a 10-digit phone number.")
-    if not EMAIL_RE.fullmatch(clean_email):
+    if clean_email != email_text or not EMAIL_RE.fullmatch(clean_email):
         problems.append("Enter a valid email address.")
     service_record = SERVICES.get(service)
     city_record = LOCATIONS.get(city)
@@ -844,6 +1007,81 @@ async def estimate_request(
         "If you need us sooner, call 470-684-7415."
     )
     return respond_estimate(request, True, message, 200)
+
+
+@app.get("/reviews", response_class=HTMLResponse)
+def reviews_page(request: Request):
+    return render(request, "reviews.html", review_page_context(request))
+
+
+@app.post("/api/reviews")
+async def submit_review(
+    request: Request,
+    name: str = Form(""),
+    city: str = Form(""),
+    service: str = Form(""),
+    rating: str = Form(""),
+    comment: str = Form(""),
+    company_website: str = Form(""),
+):
+    if company_website.strip():
+        return respond_review(
+            request,
+            True,
+            (
+                "Thank you. Your review has been received and will be checked before it is published. "
+                "If you need follow-up on the project, call 470-684-7415."
+            ),
+            200,
+        )
+    if not allow_request(client_ip(request), bucket="review"):
+        return respond_review(
+            request,
+            False,
+            "We already have several reviews from this network. Call 470-684-7415 and we will take it by phone.",
+            429,
+        )
+
+    clean_name = strip_markup(clean_text(name, 80))
+    clean_city = strip_markup(clean_text(city, 80))
+    clean_comment = strip_markup(clean_text(comment, 2000))
+    try:
+        clean_rating = int(str(rating).strip())
+    except ValueError:
+        clean_rating = 0
+    problems: list[str] = []
+    if not 2 <= len(clean_name) <= 80:
+        problems.append("Enter your name.")
+    if not 2 <= len(clean_city) <= 80:
+        problems.append("Enter the city.")
+    service_record = SERVICES.get(service)
+    if service_record is None:
+        problems.append("Choose a trade we publish.")
+    if clean_rating not in {1, 2, 3, 4, 5}:
+        problems.append("Choose a rating from 1 to 5.")
+    if len(clean_comment) < 10:
+        problems.append("Enter your review.")
+    if problems:
+        return respond_review(request, False, " ".join(problems), 400)
+
+    review = {
+        "received_at": datetime.now(timezone.utc).isoformat(),
+        "name": clean_name,
+        "city": clean_city,
+        "service": service_record["slug"],
+        "service_title": service_record["title"],
+        "rating": clean_rating,
+        "comment": clean_comment,
+        "status": "pending_verification",
+        "ip": client_ip(request),
+        "referer": request.headers.get("referer", "")[:300],
+    }
+    save_review(review)
+    message = (
+        f"Thank you, {clean_name}. Your review has been received and will be checked before it is published. "
+        "If you need follow-up on the project, call 470-684-7415."
+    )
+    return respond_review(request, True, message, 200)
 
 
 @app.get("/{service_slug}/{city_slug}", response_class=HTMLResponse)

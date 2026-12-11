@@ -10,6 +10,8 @@ of unrelated tasks.
 SERVICES = {
     "kitchen-remodeling": {
         "slug": "kitchen-remodeling",
+        "image": "/static/images/kitchen-remodeling.jpg",
+        "image_alt": "White shaker kitchen remodel with quartz counters and a walnut island.",
         "title": "Kitchen Remodeling Contractor",
         "short_name": "Kitchens",
         "icon": "kitchen",
@@ -209,6 +211,8 @@ SERVICES = {
     },
     "bathroom-remodeling": {
         "slug": "bathroom-remodeling",
+        "image": "/static/images/bathroom-remodeling.jpg",
+        "image_alt": "Frameless glass walk-in shower and double wood vanity bathroom remodel.",
         "title": "Bathroom Remodeling Contractor",
         "short_name": "Bathrooms",
         "icon": "bathroom",
@@ -404,6 +408,8 @@ SERVICES = {
 
     "framing-contractor": {
         "slug": "framing-contractor",
+        "image": "/static/images/framing-contractor.jpg",
+        "image_alt": "Wood structural framing of a residential addition with an LVL beam.",
         "title": "Structural Framing Contractor",
         "short_name": "Framing",
         "icon": "framing",
@@ -621,6 +627,8 @@ SERVICES = {
     },
     "siding-installation": {
         "slug": "siding-installation",
+        "image": "/static/images/siding-installation.jpg",
+        "image_alt": "Slate-blue fiber cement lap siding on a two-story house.",
         "title": "Siding Installation Contractor",
         "short_name": "Siding",
         "icon": "siding",
@@ -824,6 +832,8 @@ SERVICES = {
     },
     "roofing-contractor": {
         "slug": "roofing-contractor",
+        "image": "/static/images/roofing-contractor.jpg",
+        "image_alt": "Dark charcoal architectural shingle roof on a brick and siding home.",
         "title": "Roofing Contractor",
         "short_name": "Roofing",
         "icon": "roofing",
@@ -1016,6 +1026,8 @@ SERVICES = {
     },
     "flooring-installation": {
         "slug": "flooring-installation",
+        "image": "/static/images/flooring-installation.jpg",
+        "image_alt": "Wide-plank honey white oak hardwood floor with white baseboards.",
         "title": "Flooring Installation Contractor",
         "short_name": "Flooring",
         "icon": "flooring",
@@ -1231,6 +1243,8 @@ SERVICES = {
     },
     "painting-contractor": {
         "slug": "painting-contractor",
+        "image": "/static/images/painting-contractor.jpg",
+        "image_alt": "Freshly painted off-white living room with crown molding and doors.",
         "title": "Painting Contractor",
         "short_name": "Painting",
         "icon": "painting",
@@ -1420,6 +1434,8 @@ SERVICES = {
     },
     "drywall-contractor": {
         "slug": "drywall-contractor",
+        "image": "/static/images/drywall-contractor.jpg",
+        "image_alt": "Freshly hung, taped, and skim-coated drywall walls and ceiling.",
         "title": "Drywall Contractor",
         "short_name": "Drywall",
         "icon": "drywall",
@@ -1608,6 +1624,8 @@ SERVICES = {
 
     "decks-and-fences": {
         "slug": "decks-and-fences",
+        "image": "/static/images/decks-and-fences.jpg",
+        "image_alt": "Elevated wood deck with black balusters and a wood privacy fence.",
         "title": "Deck & Fence Builder",
         "short_name": "Decks & Fences",
         "icon": "deck",
@@ -1805,6 +1823,8 @@ SERVICES = {
 
     "insurance-reconstruction": {
         "slug": "insurance-reconstruction",
+        "image": "/static/images/insurance-reconstruction.jpg",
+        "image_alt": "Residential structural reconstruction with roof trusses and wood framing.",
         "title": "Insurance Reconstruction Contractor",
         "short_name": "Insurance Reconstruction",
         "icon": "insurance",

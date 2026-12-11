@@ -1,6 +1,7 @@
 # Render Blueprint for Solid Remodeling & Reconstruction LLC.
 # Set BASE_URL in the Render dashboard to the public https origin (no trailing slash)
 # so canonical tags, Open Graph URLs, and the sitemap use the live domain.
+# Set GOOGLE_REVIEW_URL to the public Google review link when the listing is ready.
 services:
   - type: web
     name: solid-remodeling
@@ -13,4 +14,6 @@ services:
       - key: PYTHON_VERSION
         value: "3.12.7"
       - key: BASE_URL
+        sync: false
+      - key: GOOGLE_REVIEW_URL
         sync: false

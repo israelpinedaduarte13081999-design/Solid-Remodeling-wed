@@ -2,8 +2,10 @@
 {% from "partials/icons.html" import icon %}
 
 {% block content %}
-<section class="blueprint text-white">
-  <div class="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
+<section class="relative overflow-hidden bg-slate-950 text-white">
+  <img src="{{ service.image }}" alt="" loading="eager" fetchpriority="high" class="absolute inset-0 h-full w-full object-cover">
+  <div class="absolute inset-0 bg-gradient-to-r from-slate-950/85 via-slate-900/70 to-slate-900/45"></div>
+  <div class="relative mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
     <nav aria-label="Breadcrumb" class="text-sm text-slate-300">
       <ol class="flex flex-wrap items-center gap-2">
         <li><a href="/" class="hover:text-amber-400">Home</a></li>
@@ -42,6 +44,16 @@
         </div>
       </dl>
     </div>
+  </div>
+</section>
+
+<section class="bg-white">
+  <div class="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+    <figure>
+      <p class="text-xs font-bold uppercase tracking-[0.22em] text-amber-600">Featured work</p>
+      <img src="{{ service.image }}" alt="{{ service.image_alt }}" loading="lazy" class="mt-3 aspect-video w-full rounded-lg object-cover">
+      <figcaption class="mt-3 text-sm text-slate-600">{{ service.image_alt }}</figcaption>
+    </figure>
   </div>
 </section>
 

@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="border-b border-slate-200 bg-slate-900 text-white">
+  <div class="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+    <nav aria-label="Breadcrumb" class="text-sm text-slate-300">
+      <ol class="flex flex-wrap items-center gap-2">
+        <li><a href="/" class="hover:text-amber-400">Home</a></li>
+        <li aria-hidden="true">/</li>
+        <li aria-current="page" class="text-white">Reviews</li>
+      </ol>
+    </nav>
+    <p class="mt-8 text-xs font-bold uppercase tracking-[0.22em] text-amber-400">Client feedback</p>
+    <h1 class="mt-4 max-w-3xl font-display text-5xl font-extrabold uppercase leading-[0.92] tracking-wide sm:text-6xl">Leave a review.</h1>
+    <p class="mt-6 max-w-2xl text-lg leading-8 text-slate-200">Tell us about the trade, the city, and how the project went. We read every submission and publish it after we confirm it is from a client.</p>
+  </div>
+</section>
+
+<section class="bg-slate-50">
+  <div class="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 lg:grid-cols-12 lg:px-8">
+    <div class="lg:col-span-7">
+      {% if review_message %}
+      <div class="mb-6 border-t-4 border-amber-500 bg-white p-6 shadow-sm" role="status">
+        <p class="text-lg leading-8 text-slate-800">{{ review_message }}</p>
+      </div>
+      {% endif %}
+
+      <form action="/api/reviews" method="post" class="relative border-t-4 border-amber-500 bg-white p-6 shadow-sm sm:p-8">
+        <div class="absolute -left-[10000px] top-auto h-px w-px overflow-hidden" aria-hidden="true">
+          <label>
+            Company website
+            <input type="text" name="company_website" tabindex="-1" autocomplete="off">
+          </label>
+        </div>
+        <h2 class="font-display text-4xl font-bold uppercase leading-none tracking-wide text-slate-900">Your review</h2>
+        <div class="mt-6 space-y-4">
+          <label class="block text-sm font-semibold text-slate-800">
+            Name
+            <input type="text" name="name" required maxlength="80" autocomplete="name" placeholder="Your name" class="mt-1 w-full border border-slate-300 bg-white px-3 py-3 text-base font-normal text-slate-900 outline-none focus:border-amber-500">
+          </label>
+          <label class="block text-sm font-semibold text-slate-800">
+            City
+            <input type="text" name="city" required maxlength="80" autocomplete="address-level2" placeholder="Marietta" class="mt-1 w-full border border-slate-300 bg-white px-3 py-3 text-base font-normal text-slate-900 outline-none focus:border-amber-500">
+          </label>
+          <label class="block text-sm font-semibold text-slate-800">
+            Remodeling service
+            <select name="service" required class="mt-1 w-full border border-slate-300 bg-white px-3 py-3 text-base font-normal text-slate-900 outline-none focus:border-amber-500">
+              <option value="" selected disabled>Select a trade</option>
+              {% for item in services %}
+              <option value="{{ item.slug }}">{{ item.title }}</option>
+              {% endfor %}
+            </select>
+          </label>
+          <fieldset>
+            <legend class="text-sm font-semibold text-slate-800">Rating</legend>
+            <div class="mt-2 flex flex-wrap gap-2">
+              {% for value in [1, 2, 3, 4, 5] %}
+              <label class="inline-flex items-center gap-2 border border-slate-300 px-3 py-2 text-sm font-semibold text-slate-800 has-[:checked]:border-amber-500 has-[:checked]:bg-amber-50">
+                <input type="radio" name="rating" value="{{ value }}" required class="accent-amber-500">
+                <span>{{ value }} ★</span>
+              </label>
+              {% endfor %}
+            </div>
+          </fieldset>
+          <label class="block text-sm font-semibold text-slate-800">
+            Review comment
+            <textarea name="comment" required maxlength="2000" rows="6" placeholder="What trade we did, and how the project went." class="mt-1 w-full border border-slate-300 bg-white px-3 py-3 text-base font-normal text-slate-900 outline-none focus:border-amber-500"></textarea>
+          </label>
+        </div>
+        <button type="submit" class="mt-6 inline-flex items-center justify-center bg-amber-500 px-5 py-3 font-bold text-slate-900 hover:bg-amber-400">Submit review</button>
+      </form>
+    </div>
+    <aside class="lg:col-span-5">
+      <div class="border border-slate-200 bg-white p-6">
+        <h2 class="font-display text-3xl font-bold uppercase leading-none tracking-wide text-slate-900">Before it is published</h2>
+        <p class="mt-4 text-sm leading-7 text-slate-700">A new review is saved for verification. It does not appear on the site until we confirm it came from a client. A one-star review and a five-star review follow the same path.</p>
+        <p class="mt-4 text-sm leading-7 text-slate-700">Need follow-up on a recent project? <a href="tel:+14706847415" class="font-bold text-slate-900 hover:text-amber-700">Call 470-684-7415</a></p>
+      </div>
+    </aside>
+  </div>
+</section>
+{% endblock %}

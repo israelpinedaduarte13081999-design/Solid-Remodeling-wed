@@ -2,8 +2,10 @@
 {% from "partials/icons.html" import icon %}
 
 {% block content %}
-<section class="blueprint text-white">
-  <div class="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
+<section class="relative overflow-hidden bg-slate-950 text-white">
+  <img src="{{ service.image }}" alt="" loading="eager" fetchpriority="high" class="absolute inset-0 h-full w-full object-cover">
+  <div class="absolute inset-0 bg-gradient-to-r from-slate-950/85 via-slate-900/70 to-slate-900/45"></div>
+  <div class="relative mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
     <nav aria-label="Breadcrumb" class="text-sm text-slate-300">
       <ol class="flex flex-wrap items-center gap-2">
         <li><a href="/" class="hover:text-amber-400">Home</a></li>
@@ -17,8 +19,7 @@
       <div class="lg:col-span-7">
         <p class="text-xs font-bold uppercase tracking-[0.22em] text-amber-400">Full-service remodeling contractor</p>
         <h1 class="mt-4 font-display text-5xl font-extrabold uppercase leading-[0.92] tracking-wide sm:text-6xl">{{ service.title }} in {{ city.name }}, GA. <span class="mt-3 block text-2xl font-bold normal-case tracking-normal text-amber-400 sm:text-3xl">{{ city.county }} · ZIP {{ city.zip_codes|join(", ") }}</span></h1>
-        <p class="mt-6 text-lg leading-8 text-slate-200">{{ city.local_intro }}</p>
-        <p class="mt-4 leading-7 text-slate-300">{{ service.hero_subheadline }}</p>
+        <p class="mt-6 max-w-2xl text-lg leading-8 text-slate-200">{{ service.hero_subheadline }}</p>
         <div class="mt-8 flex flex-col gap-3 sm:flex-row">
           <a href="tel:+14706847415" class="inline-flex items-center justify-center bg-amber-500 px-5 py-3 font-bold text-slate-900 hover:bg-amber-400">Call 470-684-7415</a>
           <a href="#estimate" class="inline-flex items-center justify-center border border-white/30 px-5 py-3 font-bold text-white hover:border-amber-500 hover:text-amber-400">Free {{ service.short_name }} estimate in {{ city.name }}</a>
@@ -33,6 +34,16 @@
         </div>
       </div>
     </div>
+  </div>
+</section>
+
+<section class="bg-white">
+  <div class="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+    <figure>
+      <p class="text-xs font-bold uppercase tracking-[0.22em] text-amber-600">Featured work</p>
+      <img src="{{ service.image }}" alt="{{ service.image_alt }}" loading="lazy" class="mt-3 aspect-video w-full rounded-lg object-cover">
+      <figcaption class="mt-3 text-sm text-slate-600">{{ service.image_alt }}</figcaption>
+    </figure>
   </div>
 </section>
 
@@ -64,6 +75,7 @@
       <h2 class="mt-4 font-display text-4xl font-bold uppercase leading-none tracking-wide text-slate-900">{{ service.short_name }} for houses and light commercial buildings in {{ city.name }}.</h2>
     </div>
     <div class="lg:col-span-8 space-y-4 text-base leading-7 text-slate-700">
+      <p>{{ city.local_intro }}</p>
       {% for paragraph in service.overview %}
       <p>{{ paragraph }}</p>
       {% endfor %}

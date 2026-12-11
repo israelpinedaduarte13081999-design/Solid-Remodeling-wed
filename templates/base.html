@@ -110,7 +110,7 @@
           </div>
 
           <a href="/service-areas" class="px-3 py-2 text-sm font-semibold text-white hover:text-amber-400 {% if request.url.path == '/service-areas' %}text-amber-400{% endif %}">Service Areas</a>
-
+          <a href="/reviews" class="px-3 py-2 text-sm font-semibold text-white hover:text-amber-400 {% if request.url.path == '/reviews' %}text-amber-400{% endif %}">Reviews</a>
           <a href="/#estimate" class="px-3 py-2 text-sm font-semibold text-white hover:text-amber-400">Free Estimate</a>
         </nav>
 
@@ -142,6 +142,7 @@
             {% endfor %}
           </div>
           <a href="/service-areas" class="block px-2 py-3 font-semibold text-white">Service Areas</a>
+          <a href="/reviews" class="block px-2 py-3 font-semibold text-white">Reviews</a>
           <a href="/#estimate" class="block px-2 py-3 font-semibold text-white">Free Estimate</a>
           <a href="tel:+14706847415" class="mt-2 block bg-amber-500 px-4 py-3 text-center font-bold text-slate-900">Call 470-684-7415</a>
         </div>
@@ -152,6 +153,8 @@
   <main id="main">
     {% block content %}{% endblock %}
   </main>
+
+  {% include "partials/reviews_section.html" %}
 
   <footer class="bg-slate-900 text-slate-300">
     <div class="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 lg:grid-cols-12 lg:px-8">
@@ -193,6 +196,8 @@
       <div class="mx-auto flex max-w-7xl flex-col gap-2 px-4 py-5 text-xs text-slate-400 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
         <p>&copy; {{ year }} Solid Remodeling &amp; Reconstruction LLC. All rights reserved.</p>
         <p>
+          <a href="/reviews" class="hover:text-white hover:underline">Reviews</a>
+          <span aria-hidden="true"> · </span>
           <a href="/service-areas" class="hover:text-white hover:underline">Service areas</a>
           <span aria-hidden="true"> · </span>
           <a href="/sitemap.xml" class="hover:text-white hover:underline">Sitemap</a>
