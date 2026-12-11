@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="blueprint text-white">
+  <div class="mx-auto max-w-3xl px-4 py-20 sm:px-6 lg:px-8">
+    {% if ok %}
+    <p class="text-xs font-bold uppercase tracking-[0.22em] text-amber-400">Estimate request received</p>
+    <h1 class="mt-4 font-display text-5xl font-extrabold uppercase leading-[0.92] tracking-wide">We have your request.</h1>
+    {% else %}
+    <p class="text-xs font-bold uppercase tracking-[0.22em] text-amber-400">Estimate request</p>
+    <h1 class="mt-4 font-display text-5xl font-extrabold uppercase leading-[0.92] tracking-wide">We could not submit that request.</h1>
+    {% endif %}
+    <p class="mt-6 text-lg leading-8 text-slate-200">{{ message }}</p>
+    <div class="mt-8 flex flex-col gap-3 sm:flex-row">
+      <a href="tel:+14706847415" class="inline-flex items-center justify-center bg-amber-500 px-5 py-3 font-bold text-slate-900 hover:bg-amber-400">Call 470-684-7415</a>
+      <a href="/" class="inline-flex items-center justify-center border border-white/30 px-5 py-3 font-bold text-white hover:border-amber-500 hover:text-amber-400">Back to the homepage</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

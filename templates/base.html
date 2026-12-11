@@ -1,0 +1,351 @@
+{% from "partials/icons.html" import icon %}
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0F172A">
+  <title>{{ page_title }}</title>
+  <meta name="description" content="{{ meta_description }}">
+  {% if noindex %}
+  <meta name="robots" content="noindex, follow">
+  {% else %}
+  <meta name="robots" content="index, follow">
+  {% endif %}
+  <link rel="canonical" href="{{ site_base }}{{ canonical_path }}">
+  <meta property="og:title" content="{{ page_title }}">
+  <meta property="og:description" content="{{ meta_description }}">
+  <meta property="og:type" content="{{ og_type }}">
+  <meta property="og:url" content="{{ site_base }}{{ canonical_path }}">
+  <meta property="og:image" content="{{ site_base }}/logo.svg">
+  <meta property="og:site_name" content="{{ company.name }}">
+  <meta property="og:locale" content="en_US">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="{{ page_title }}">
+  <meta name="twitter:description" content="{{ meta_description }}">
+  <link rel="icon" href="/logo.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ["Source Sans 3", "ui-sans-serif", "system-ui", "sans-serif"],
+            display: ["Barlow Condensed", "Impact", "sans-serif"]
+          }
+        }
+      }
+    };
+  </script>
+  {% if schema_json %}
+  <script type="application/ld+json">{{ schema_json | safe }}</script>
+  {% endif %}
+  <style>
+    :focus-visible { outline: 2px solid #F59E0B; outline-offset: 2px; }
+    section[id] { scroll-margin-top: 8rem; }
+    [data-dropdown-panel] { display: none; }
+    [data-dropdown].is-open > [data-dropdown-panel],
+    [data-dropdown]:hover > [data-dropdown-panel],
+    [data-dropdown]:focus-within > [data-dropdown-panel] { display: block; }
+    .blueprint {
+      background-color: #0F172A;
+      background-image:
+        linear-gradient(rgba(245, 158, 11, 0.07) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(245, 158, 11, 0.07) 1px, transparent 1px);
+      background-size: 42px 42px;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 font-sans text-slate-800 antialiased">
+  <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[60] focus:bg-amber-500 focus:px-4 focus:py-2 focus:text-slate-900">Skip to content</a>
+
+  <div class="sticky top-0 z-50">
+    <div class="bg-amber-500 text-slate-900">
+      <div class="mx-auto flex max-w-7xl flex-col gap-1 px-4 py-2 text-sm font-semibold sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
+        <p>Fully Insured Residential &amp; Commercial Remodeling · Written Scopes of Work · Free On-Site Estimates</p>
+        <a href="tel:+14706847415" class="inline-flex items-center gap-2 font-bold tracking-wide hover:underline">
+          Call 470-684-7415
+        </a>
+      </div>
+    </div>
+
+    <header class="relative border-b border-white/10 bg-slate-900 text-white">
+      <div class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
+        <a href="/" class="flex min-w-0 items-center gap-3">
+          <img src="/logo.svg" width="40" height="40" alt="" class="h-10 w-10 shrink-0">
+          <span class="min-w-0">
+            <span class="block font-display text-3xl font-bold uppercase leading-none tracking-wide text-white">Solid</span>
+            <span class="block truncate text-[11px] font-semibold uppercase tracking-[0.16em] text-amber-400">Remodeling &amp; Reconstruction</span>
+          </span>
+        </a>
+
+        <nav class="hidden items-center gap-1 lg:flex" aria-label="Primary">
+          <a href="/" class="px-3 py-2 text-sm font-semibold text-white hover:text-amber-400 {% if request.url.path == '/' %}text-amber-400{% endif %}">Home</a>
+
+          <div class="static" data-dropdown>
+            <button type="button" data-dropdown-button class="inline-flex items-center gap-1 px-3 py-2 text-sm font-semibold text-white hover:text-amber-400" aria-expanded="false" aria-haspopup="true">
+              Services
+              <svg class="h-4 w-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M5 7.5 10 12.5 15 7.5"/></svg>
+            </button>
+            <div data-dropdown-panel class="absolute left-0 right-0 top-full z-50 px-4 pt-3 sm:px-6 lg:px-8">
+              <div class="mx-auto max-w-7xl border border-slate-200 bg-white p-6 text-slate-800 shadow-2xl">
+                <p class="text-xs font-bold uppercase tracking-[0.2em] text-amber-600">Ten remodeling trades</p>
+                <div class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+                  {% for item in services %}
+                  <a href="/services/{{ item.slug }}" class="group border border-slate-200 p-4 hover:border-amber-500 hover:bg-slate-50">
+                    <span class="text-slate-900 group-hover:text-amber-600">{{ icon(item.icon, "h-6 w-6") }}</span>
+                    <span class="mt-3 block font-display text-xl font-bold uppercase leading-none tracking-wide text-slate-900">{{ item.title }}</span>
+                    <span class="mt-2 block text-sm leading-5 text-slate-600">{{ item.nav_summary }}</span>
+                  </a>
+                  {% endfor %}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <a href="/service-areas" class="px-3 py-2 text-sm font-semibold text-white hover:text-amber-400 {% if request.url.path == '/service-areas' %}text-amber-400{% endif %}">Service Areas</a>
+
+          <a href="/#estimate" class="px-3 py-2 text-sm font-semibold text-white hover:text-amber-400">Free Estimate</a>
+        </nav>
+
+        <div class="flex items-center gap-2">
+          <a href="tel:+14706847415" class="hidden bg-amber-500 px-4 py-2 text-sm font-bold text-slate-900 hover:bg-amber-400 sm:inline-flex">
+            470-684-7415
+          </a>
+          <button type="button" id="menu-toggle" class="inline-flex h-11 w-11 items-center justify-center border border-white/20 text-white lg:hidden" aria-controls="mobile-menu" aria-expanded="false" aria-label="Open the menu">
+            <svg id="menu-icon-open" class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+              <path d="M4 7h16M4 12h16M4 17h16"/>
+            </svg>
+            <svg id="menu-icon-close" class="hidden h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+              <path d="M6 6l12 12M18 6 6 18"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div id="mobile-menu" class="hidden max-h-[calc(100vh-7.5rem)] overflow-y-auto border-t border-white/10 bg-slate-900 lg:hidden">
+        <div class="space-y-2 px-4 py-4">
+          <a href="/" class="block px-2 py-3 font-semibold text-white">Home</a>
+          <button type="button" data-accordion aria-expanded="false" aria-controls="mobile-services" class="flex w-full items-center justify-between px-2 py-3 text-left font-semibold text-white">
+            Services
+            <span aria-hidden="true">+</span>
+          </button>
+          <div id="mobile-services" class="hidden border-l border-amber-500 pl-4">
+            {% for item in services %}
+            <a href="/services/{{ item.slug }}" class="block py-2 text-sm text-slate-200 hover:text-amber-400">{{ item.title }}</a>
+            {% endfor %}
+          </div>
+          <a href="/service-areas" class="block px-2 py-3 font-semibold text-white">Service Areas</a>
+          <a href="/#estimate" class="block px-2 py-3 font-semibold text-white">Free Estimate</a>
+          <a href="tel:+14706847415" class="mt-2 block bg-amber-500 px-4 py-3 text-center font-bold text-slate-900">Call 470-684-7415</a>
+        </div>
+      </div>
+    </header>
+  </div>
+
+  <main id="main">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="bg-slate-900 text-slate-300">
+    <div class="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 lg:grid-cols-12 lg:px-8">
+      <div class="lg:col-span-4">
+        <p class="font-display text-4xl font-bold uppercase leading-none tracking-wide text-white">Solid</p>
+        <p class="mt-1 text-xs font-semibold uppercase tracking-[0.16em] text-amber-400">Remodeling &amp; Reconstruction LLC</p>
+        <p class="mt-4 max-w-sm text-sm leading-6">
+          Residential and light commercial construction based in Smyrna and Marietta, Georgia.
+          Serving Metro Atlanta &amp; North/Central Georgia (100+ Mile Radius). Based in {{ company.base_location }}.
+        </p>
+        <p class="mt-4 text-sm leading-6">
+          <a href="tel:+14706847415" class="font-bold text-white hover:text-amber-400">470-684-7415</a><br>
+          {{ company.base_location }}<br>
+          {{ company.weekday_hours }}<br>
+          {{ company.saturday_hours }}<br>
+          {{ company.sunday_note }}
+        </p>
+      </div>
+      <div class="lg:col-span-3">
+        <p class="text-xs font-bold uppercase tracking-[0.2em] text-amber-400">Services</p>
+        <ul class="mt-4 space-y-2">
+          {% for item in services %}
+          <li><a href="/services/{{ item.slug }}" class="text-sm hover:text-white hover:underline">{{ item.title }}</a></li>
+          {% endfor %}
+        </ul>
+      </div>
+      <div class="lg:col-span-5">
+        <p class="text-xs font-bold uppercase tracking-[0.2em] text-amber-400">Ask before you hire</p>
+        <ul class="mt-4 space-y-3 text-sm leading-6">
+          <li>Free estimates are on site. We measure and tell you what should be repaired, replaced, or left alone.</li>
+          <li>Written 2-year workmanship warranty on labor. Manufacturer warranties pass through to the owner.</li>
+          <li>Plumbing and electrical are performed by trade subcontractors who pull their own permits.</li>
+          <li>Ask us for insurance certificates when an HOA, lender, or property manager requires them.</li>
+          <li>We rebuild after water, fire, and storm damage. We are not a public adjuster.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="border-t border-white/10">
+      <div class="mx-auto flex max-w-7xl flex-col gap-2 px-4 py-5 text-xs text-slate-400 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
+        <p>&copy; {{ year }} Solid Remodeling &amp; Reconstruction LLC. All rights reserved.</p>
+        <p>
+          <a href="/service-areas" class="hover:text-white hover:underline">Service areas</a>
+          <span aria-hidden="true"> · </span>
+          <a href="/sitemap.xml" class="hover:text-white hover:underline">Sitemap</a>
+        </p>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var menuButton = document.getElementById("menu-toggle");
+      var menu = document.getElementById("mobile-menu");
+      var iconOpen = document.getElementById("menu-icon-open");
+      var iconClose = document.getElementById("menu-icon-close");
+
+      function setMenu(open) {
+        menu.classList.toggle("hidden", !open);
+        menuButton.setAttribute("aria-expanded", open ? "true" : "false");
+        menuButton.setAttribute("aria-label", open ? "Close the menu" : "Open the menu");
+        iconOpen.classList.toggle("hidden", open);
+        iconClose.classList.toggle("hidden", !open);
+        document.body.classList.toggle("overflow-hidden", open);
+      }
+
+      menuButton.addEventListener("click", function () {
+        setMenu(menu.classList.contains("hidden"));
+      });
+
+      document.querySelectorAll("[data-accordion]").forEach(function (button) {
+        button.addEventListener("click", function () {
+          var panel = document.getElementById(button.getAttribute("aria-controls"));
+          var willOpen = panel.classList.contains("hidden");
+          panel.classList.toggle("hidden", !willOpen);
+          button.setAttribute("aria-expanded", willOpen ? "true" : "false");
+          var mark = button.querySelector("span");
+          if (mark) mark.textContent = willOpen ? "–" : "+";
+        });
+      });
+
+      document.querySelectorAll("[data-dropdown]").forEach(function (wrap) {
+        var button = wrap.querySelector("[data-dropdown-button]");
+        button.addEventListener("click", function (event) {
+          event.stopPropagation();
+          var willOpen = !wrap.classList.contains("is-open");
+          document.querySelectorAll("[data-dropdown]").forEach(function (other) {
+            other.classList.remove("is-open");
+            var otherButton = other.querySelector("[data-dropdown-button]");
+            if (otherButton) otherButton.setAttribute("aria-expanded", "false");
+          });
+          if (willOpen) wrap.classList.add("is-open");
+          button.setAttribute("aria-expanded", willOpen ? "true" : "false");
+        });
+      });
+
+      document.addEventListener("click", function () {
+        document.querySelectorAll("[data-dropdown]").forEach(function (wrap) {
+          wrap.classList.remove("is-open");
+          var button = wrap.querySelector("[data-dropdown-button]");
+          if (button) button.setAttribute("aria-expanded", "false");
+        });
+      });
+
+      document.addEventListener("keydown", function (event) {
+        if (event.key !== "Escape") return;
+        setMenu(false);
+        document.querySelectorAll("[data-dropdown]").forEach(function (wrap) {
+          wrap.classList.remove("is-open");
+          var button = wrap.querySelector("[data-dropdown-button]");
+          if (button) button.setAttribute("aria-expanded", "false");
+        });
+      });
+
+      document.querySelectorAll("[data-estimate-form]").forEach(function (form) {
+        form.addEventListener("submit", async function (event) {
+          event.preventDefault();
+          var status = form.querySelector("[data-form-status]");
+          var button = form.querySelector("[data-submit]");
+          var original = button.textContent;
+          status.className = "px-4 py-3 text-sm font-semibold bg-slate-100 text-slate-800";
+          status.textContent = "Sending your request.";
+          button.disabled = true;
+          try {
+            var response = await fetch("/api/estimate-request", {
+              method: "POST",
+              headers: {
+                "Accept": "application/json",
+                "X-Requested-With": "fetch"
+              },
+              body: new FormData(form)
+            });
+            var payload = await response.json();
+            status.textContent = payload.message || "We could not submit that request. Call 470-684-7415.";
+            if (payload.ok) {
+              status.className = "px-4 py-3 text-sm font-semibold bg-emerald-50 text-emerald-900";
+              form.reset();
+            } else {
+              status.className = "px-4 py-3 text-sm font-semibold bg-red-50 text-red-800";
+            }
+          } catch (error) {
+            status.className = "px-4 py-3 text-sm font-semibold bg-red-50 text-red-800";
+            status.textContent = "We could not send the form. Call 470-684-7415 and we will take the project by phone.";
+          } finally {
+            button.disabled = false;
+            button.textContent = original;
+          }
+        });
+      });
+    })();
+  </script>
+  <script>
+    (function () {
+      var storageKey = "solid-geo";
+      var override = new URLSearchParams(window.location.search).get("city");
+
+      function apply(data) {
+        if (!data || !data.slug) return;
+        var label = data.label || (data.city + ", GA");
+        document.querySelectorAll("[data-geo-city]").forEach(function (node) {
+          node.textContent = label;
+        });
+        document.querySelectorAll("[data-trade-slug]").forEach(function (link) {
+          var slug = link.getAttribute("data-trade-slug");
+          if (slug) link.setAttribute("href", "/" + slug + "/" + data.slug);
+        });
+        document.querySelectorAll('select[name="city"]').forEach(function (select) {
+          if (select.value) return;
+          if (select.querySelector('option[value="' + data.slug + '"]')) select.value = data.slug;
+        });
+      }
+
+      var cached = null;
+      if (!override) {
+        try {
+          cached = JSON.parse(sessionStorage.getItem(storageKey) || "null");
+        } catch (error) {
+          cached = null;
+        }
+      }
+      if (cached) {
+        apply(cached);
+        return;
+      }
+
+      var url = "/api/detect-city" + (override ? "?city=" + encodeURIComponent(override) : "");
+      fetch(url, { headers: { Accept: "application/json" } })
+        .then(function (response) { return response.ok ? response.json() : null; })
+        .then(function (data) {
+          if (!data) return;
+          try { sessionStorage.setItem(storageKey, JSON.stringify(data)); } catch (error) {}
+          apply(data);
+        })
+        .catch(function () {});
+    })();
+  </script>
+</body>
+</html>

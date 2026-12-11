@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="blueprint text-white">
+  <div class="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
+    <nav aria-label="Breadcrumb" class="text-sm text-slate-300">
+      <ol class="flex flex-wrap items-center gap-2">
+        <li><a href="/" class="hover:text-amber-400">Home</a></li>
+        <li aria-hidden="true">/</li>
+        <li aria-current="page" class="text-white">Service Areas</li>
+      </ol>
+    </nav>
+    <p class="mt-8 text-xs font-bold uppercase tracking-[0.22em] text-amber-400">100+ mile radius</p>
+    <h1 class="mt-4 max-w-4xl font-display text-5xl font-extrabold uppercase leading-[0.92] tracking-wide sm:text-6xl">Service areas across Metro Atlanta and North and Central Georgia.</h1>
+    <p class="mt-6 max-w-3xl text-lg leading-8 text-slate-200">Serving <span data-geo-city>Metro Atlanta &amp; North/Central Georgia</span> (100+ Mile Radius). Every city below has its own page, and every remodeling trade has a page in that city. If the property is nearby and not listed, call 470-684-7415.</p>
+  </div>
+</section>
+
+<section class="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
+  <div class="space-y-12">
+    {% for region in regions %}
+    <div>
+      <h2 class="font-display text-3xl font-bold uppercase tracking-wide text-slate-900">{{ region.name }}</h2>
+      <ul class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        {% for city in region.cities %}
+        <li class="border border-slate-200">
+          <a href="/areas/{{ city.slug }}" class="block p-4 hover:border-amber-500 hover:bg-slate-50">
+            <span class="block font-display text-2xl font-bold uppercase leading-none tracking-wide text-slate-900">{{ city.name }}, GA</span>
+            <span class="mt-2 block text-sm text-slate-600">{{ city.county }} · {{ city.zip_codes|join(", ") }}</span>
+          </a>
+        </li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

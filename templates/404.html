@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="blueprint text-white">
+  <div class="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
+    <p class="text-xs font-bold uppercase tracking-[0.22em] text-amber-400">404</p>
+    <h1 class="mt-4 max-w-3xl font-display text-5xl font-extrabold uppercase leading-[0.92] tracking-wide sm:text-6xl">That page is not on this site.</h1>
+    <p class="mt-6 max-w-2xl text-lg leading-8 text-slate-200">The address may be mistyped, or the city and trade combination is not one we publish. Call 470-684-7415 and we will point you to the right crew, or use the directories below.</p>
+    <div class="mt-8 flex flex-col gap-3 sm:flex-row">
+      <a href="tel:+14706847415" class="inline-flex items-center justify-center bg-amber-500 px-5 py-3 font-bold text-slate-900 hover:bg-amber-400">Call 470-684-7415</a>
+      <a href="/" class="inline-flex items-center justify-center border border-white/30 px-5 py-3 font-bold text-white hover:border-amber-500 hover:text-amber-400">Back to the homepage</a>
+    </div>
+  </div>
+</section>
+
+<section class="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+  <h2 class="font-display text-4xl font-bold uppercase leading-none tracking-wide text-slate-900">Services</h2>
+  <ul class="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+    {% for item in services %}
+    <li><a href="/services/{{ item.slug }}" class="block border border-slate-200 bg-white p-4 font-semibold text-slate-900 hover:border-amber-500">{{ item.title }}</a></li>
+    {% endfor %}
+  </ul>
+  <p class="mt-10 text-lg text-slate-700">The city directory is on the <a href="/service-areas" class="font-bold text-slate-900 underline">service areas</a> page.</p>
+</section>
+{% endblock %}

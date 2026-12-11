@@ -1,0 +1,95 @@
+{% set selected_service = form_service|default('') %}
+{% set selected_city = form_city|default('') %}
+{% set service_locked = lock_service|default(false) %}
+{% set city_locked = lock_city|default(false) %}
+<form action="/api/estimate-request" method="post" data-estimate-form class="space-y-4">
+  <div class="absolute -left-[10000px] top-auto h-px w-px overflow-hidden" aria-hidden="true">
+    <label>
+      Company website
+      <input type="text" name="company_website" tabindex="-1" autocomplete="off">
+    </label>
+  </div>
+
+  {% if service_locked or city_locked %}
+  <div class="border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-700">
+    <p class="font-semibold text-slate-900">This request is tied to the page you are on.</p>
+    {% if service_locked %}
+      {% for item in services if item.slug == selected_service %}
+      <p class="mt-1">Trade: <span class="font-semibold text-slate-900">{{ item.title }}</span></p>
+      {% endfor %}
+      <input type="hidden" name="service" value="{{ selected_service }}">
+    {% endif %}
+    {% if city_locked %}
+      {% for item in locations if item.slug == selected_city %}
+      <p class="mt-1">City: <span class="font-semibold text-slate-900">{{ item.name }}, {{ item.state }}</span> · {{ item.county }}</p>
+      {% endfor %}
+      <input type="hidden" name="city" value="{{ selected_city }}">
+    {% endif %}
+  </div>
+  {% endif %}
+
+  <div class="grid gap-4 sm:grid-cols-2">
+    <label class="block text-sm font-semibold text-slate-800">
+      Name
+      <input type="text" name="name" required maxlength="80" autocomplete="name" placeholder="Your name" class="mt-1 w-full border border-slate-300 bg-white px-3 py-3 text-base font-normal text-slate-900 outline-none focus:border-amber-500">
+    </label>
+    <label class="block text-sm font-semibold text-slate-800">
+      Phone
+      <input type="tel" name="phone" required maxlength="30" autocomplete="tel" placeholder="470-684-7415" class="mt-1 w-full border border-slate-300 bg-white px-3 py-3 text-base font-normal text-slate-900 outline-none focus:border-amber-500">
+    </label>
+  </div>
+
+  <label class="block text-sm font-semibold text-slate-800">
+    Email
+    <input type="email" name="email" required maxlength="120" autocomplete="email" placeholder="you@email.com" class="mt-1 w-full border border-slate-300 bg-white px-3 py-3 text-base font-normal text-slate-900 outline-none focus:border-amber-500">
+  </label>
+
+  {% if not service_locked %}
+  <label class="block text-sm font-semibold text-slate-800">
+    Trade
+    <select name="service" required class="mt-1 w-full border border-slate-300 bg-white px-3 py-3 text-base font-normal text-slate-900 outline-none focus:border-amber-500">
+      <option value="" {% if not selected_service %}selected{% endif %} disabled>Select a trade</option>
+      {% for item in services %}
+      <option value="{{ item.slug }}" {% if item.slug == selected_service %}selected{% endif %}>{{ item.title }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  {% endif %}
+
+  {% if not city_locked %}
+  <label class="block text-sm font-semibold text-slate-800">
+    City
+    <select name="city" required class="mt-1 w-full border border-slate-300 bg-white px-3 py-3 text-base font-normal text-slate-900 outline-none focus:border-amber-500">
+      <option value="" {% if not selected_city %}selected{% endif %} disabled>Select a city</option>
+      {% for region in regions %}
+      <optgroup label="{{ region.name }}">
+        {% for item in region.cities %}
+        <option value="{{ item.slug }}" {% if item.slug == selected_city %}selected{% endif %}>{{ item.name }}, GA · {{ item.county }}</option>
+        {% endfor %}
+      </optgroup>
+      {% endfor %}
+    </select>
+  </label>
+  {% endif %}
+
+  <label class="block text-sm font-semibold text-slate-800">
+    Project details
+    <textarea name="details" rows="4" maxlength="2000" placeholder="Age of the house, what you want done, and any leak, rot, storm, or insurance claim we should know about." class="mt-1 w-full border border-slate-300 bg-white px-3 py-3 text-base font-normal text-slate-900 outline-none focus:border-amber-500"></textarea>
+  </label>
+
+  <p data-form-status role="status" aria-live="polite" class="hidden px-4 py-3 text-sm font-semibold"></p>
+
+  <div class="flex flex-col gap-3 sm:flex-row">
+    <button type="submit" data-submit class="inline-flex items-center justify-center bg-amber-500 px-5 py-3 text-base font-bold text-slate-900 hover:bg-amber-400">
+      Request Free Estimate
+    </button>
+    <a href="tel:+14706847415" class="inline-flex items-center justify-center border border-slate-900 px-5 py-3 text-base font-bold text-slate-900 hover:bg-slate-900 hover:text-white">
+      Call 470-684-7415
+    </a>
+  </div>
+  <p class="text-xs leading-5 text-slate-500">
+    Sending this request tells Solid Remodeling &amp; Reconstruction LLC it may call or text you about this project.
+    We use your details only to estimate and schedule the work. There is no fee and no obligation.
+    Office hours are {{ company.weekday_hours }} and {{ company.saturday_hours }}.
+  </p>
+</form>

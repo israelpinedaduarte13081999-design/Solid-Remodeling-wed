@@ -1,0 +1,16 @@
+# Render Blueprint for Solid Remodeling & Reconstruction LLC.
+# Set BASE_URL in the Render dashboard to the public https origin (no trailing slash)
+# so canonical tags, Open Graph URLs, and the sitemap use the live domain.
+services:
+  - type: web
+    name: solid-remodeling
+    runtime: python
+    region: virginia
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.7"
+      - key: BASE_URL
+        sync: false

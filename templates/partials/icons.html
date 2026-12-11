@@ -1,0 +1,67 @@
+{% macro icon(name, css="h-8 w-8") -%}
+<svg class="{{ css }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  {% if name == "framing" %}
+  <path d="M4 21V3"/>
+  <path d="M4 7h7"/>
+  <path d="M4 12h5"/>
+  <path d="M4 17h7"/>
+  <path d="M13 21V8l7-3v16"/>
+  <path d="M13 13h7"/>
+  {% elif name == "siding" %}
+  <path d="M4 5h16"/>
+  <path d="M6 9h14"/>
+  <path d="M4 13h16"/>
+  <path d="M6 17h14"/>
+  <path d="M4 21h16"/>
+  {% elif name == "roofing" %}
+  <path d="M3 11 12 3l9 8"/>
+  <path d="M5 10.5V21h14V10.5"/>
+  <path d="M9 21v-6h6v6"/>
+  {% elif name == "flooring" %}
+  <path d="M3 6h18v12H3z"/>
+  <path d="M3 10h18"/>
+  <path d="M3 14h18"/>
+  <path d="M9 6v12"/>
+  <path d="M15 10v8"/>
+  {% elif name == "drywall" %}
+  <path d="M4 4h16v16H4z"/>
+  <path d="M4 9h16"/>
+  <path d="M9 4v5"/>
+  <path d="M8 14h8"/>
+  <path d="M8 17h5"/>
+  {% elif name == "deck" %}
+  <path d="M3 10h18"/>
+  <path d="M5 10v9"/>
+  <path d="M19 10v9"/>
+  <path d="M3 19h18"/>
+  <path d="M8 10V7"/>
+  <path d="M16 10V7"/>
+  <path d="M8 7h8"/>
+  {% elif name == "kitchen" %}
+  <path d="M4 10h16v10H4z"/>
+  <path d="M4 14h16"/>
+  <path d="M8 10V6h8v4"/>
+  <path d="M9 17h2"/>
+  <path d="M15 17h.01"/>
+  {% elif name == "bathroom" %}
+  <path d="M5 12h14v3a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4v-3z"/>
+  <path d="M7 12V8a2 2 0 0 1 2-2h1"/>
+  <path d="M8 19v2"/>
+  <path d="M16 19v2"/>
+  {% elif name == "painting" %}
+  <path d="M4 5h12l2 3v3H4z"/>
+  <path d="M8 11v8"/>
+  <path d="M6 19h4"/>
+  {% elif name == "interior" %}
+  <path d="M5 21V4h10l4 4v13"/>
+  <path d="M15 4v4h4"/>
+  <path d="M9 21v-6h4v6"/>
+  {% elif name == "insurance" %}
+  <path d="M12 3 5 6v6c0 4.2 2.8 7.2 7 8.5 4.2-1.3 7-4.3 7-8.5V6l-7-3z"/>
+  <path d="m9 12 2 2 4-4"/>
+  {% else %}
+  <path d="M4 20V4h16v16"/>
+  <path d="M4 12h16"/>
+  {% endif %}
+</svg>
+{%- endmacro %}

@@ -1,0 +1,162 @@
+{% extends "base.html" %}
+{% from "partials/icons.html" import icon %}
+
+{% block content %}
+<section class="blueprint text-white">
+  <div class="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
+    <nav aria-label="Breadcrumb" class="text-sm text-slate-300">
+      <ol class="flex flex-wrap items-center gap-2">
+        <li><a href="/" class="hover:text-amber-400">Home</a></li>
+        <li aria-hidden="true">/</li>
+        <li><a href="/#trades" class="hover:text-amber-400">Services</a></li>
+        <li aria-hidden="true">/</li>
+        <li aria-current="page" class="text-white">{{ service.title }}</li>
+      </ol>
+    </nav>
+    <div class="mt-8 grid items-start gap-10 lg:grid-cols-12">
+      <div class="lg:col-span-7">
+        <p class="text-xs font-bold uppercase tracking-[0.22em] text-amber-400">{{ service.short_name }} · Serving <span data-geo-city>Metro Atlanta &amp; North/Central Georgia</span> (100+ Mile Radius)</p>
+        <h1 class="mt-4 font-display text-5xl font-extrabold uppercase leading-[0.92] tracking-wide sm:text-6xl">{{ service.hero_headline }}</h1>
+        <p class="mt-6 text-lg leading-8 text-slate-200">{{ service.hero_subheadline }}</p>
+        <div class="mt-8 flex flex-col gap-3 sm:flex-row">
+          <a href="tel:+14706847415" class="inline-flex items-center justify-center bg-amber-500 px-5 py-3 font-bold text-slate-900 hover:bg-amber-400">Call 470-684-7415</a>
+          <a href="#estimate" class="inline-flex items-center justify-center border border-white/30 px-5 py-3 font-bold text-white hover:border-amber-500 hover:text-amber-400">Request a {{ service.short_name }} estimate</a>
+        </div>
+      </div>
+      <dl class="lg:col-span-5 grid gap-px bg-white/10">
+        <div class="bg-slate-900/80 p-4">
+          <dt class="text-xs font-bold uppercase tracking-[0.16em] text-amber-400">Project types</dt>
+          <dd class="mt-1 text-sm leading-6 text-white">{{ service.project_types }}</dd>
+        </div>
+        <div class="bg-slate-900/80 p-4">
+          <dt class="text-xs font-bold uppercase tracking-[0.16em] text-amber-400">Typical duration</dt>
+          <dd class="mt-1 text-sm leading-6 text-white">{{ service.typical_duration }}</dd>
+        </div>
+        <div class="bg-slate-900/80 p-4">
+          <dt class="text-xs font-bold uppercase tracking-[0.16em] text-amber-400">Permits</dt>
+          <dd class="mt-1 text-sm leading-6 text-white">{{ service.permit_note }}</dd>
+        </div>
+        <div class="bg-slate-900/80 p-4">
+          <dt class="text-xs font-bold uppercase tracking-[0.16em] text-amber-400">Base</dt>
+          <dd class="mt-1 text-sm leading-6 text-white">{{ company.base_location }}. {{ company.service_region }}.</dd>
+        </div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section class="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+  <div class="grid gap-10 lg:grid-cols-12">
+    <div class="lg:col-span-4">
+      <p class="text-amber-600">{{ icon(service.icon, "h-10 w-10") }}</p>
+      <h2 class="mt-4 font-display text-4xl font-bold uppercase leading-none tracking-wide text-slate-900">What this trade covers across Metro Atlanta and North and Central Georgia.</h2>
+    </div>
+    <div class="lg:col-span-8 space-y-4 text-base leading-7 text-slate-700">
+      {% for paragraph in service.overview %}
+      <p>{{ paragraph }}</p>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="border-y border-slate-200 bg-white">
+  <div class="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+    <h2 class="font-display text-4xl font-bold uppercase leading-none tracking-wide text-slate-900">Scopes inside {{ service.title|lower }}.</h2>
+    <div class="mt-8 grid gap-4 md:grid-cols-2">
+      {% for sub in service.subservices %}
+      <article class="border border-slate-200 border-t-4 border-t-amber-500 p-6">
+        <p class="font-display text-2xl font-bold text-amber-500">{{ "%02d"|format(loop.index) }}</p>
+        <h3 class="mt-2 font-display text-3xl font-bold uppercase leading-none tracking-wide text-slate-900">{{ sub.name }}</h3>
+        <p class="mt-3 text-sm leading-6 text-slate-700">{{ sub.description }}</p>
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+  <h2 class="font-display text-4xl font-bold uppercase leading-none tracking-wide text-slate-900">Materials and specifications.</h2>
+  <p class="mt-4 max-w-3xl leading-7 text-slate-600">The estimate names the product line. This is the specification we build from unless the plans or the manufacturer require something stricter.</p>
+  <div class="mt-8 overflow-hidden border border-slate-200 bg-white">
+    {% for material in service.materials %}
+    <div class="grid gap-2 border-b border-slate-200 px-5 py-5 last:border-b-0 md:grid-cols-12 md:gap-6">
+      <h3 class="font-display text-2xl font-bold uppercase leading-none tracking-wide text-slate-900 md:col-span-4">{{ material.name }}</h3>
+      <p class="text-sm leading-6 text-slate-700 md:col-span-8">{{ material.spec }}</p>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="bg-slate-900 text-white">
+  <div class="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+    <h2 class="font-display text-4xl font-bold uppercase leading-none tracking-wide">How a {{ service.short_name }} project runs.</h2>
+    <ol class="mt-8 grid gap-4 lg:grid-cols-5">
+      {% for step in service.process_steps %}
+      <li class="border border-white/10 bg-white/5 p-5">
+        <p class="font-display text-3xl font-bold text-amber-400">{{ "%02d"|format(loop.index) }}</p>
+        <h3 class="mt-3 font-display text-2xl font-bold uppercase leading-none tracking-wide">{{ step.title }}</h3>
+        <p class="mt-3 text-sm leading-6 text-slate-300">{{ step.detail }}</p>
+      </li>
+      {% endfor %}
+    </ol>
+  </div>
+</section>
+
+<section class="border-b border-slate-200 bg-amber-500">
+  <div class="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+    <h2 class="font-display text-4xl font-bold uppercase leading-none tracking-wide text-slate-900">Workmanship warranty.</h2>
+    <p class="mt-4 max-w-4xl text-base leading-7 text-slate-900">{{ service.warranty }}</p>
+  </div>
+</section>
+
+<section class="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+  <h2 class="font-display text-4xl font-bold uppercase leading-none tracking-wide text-slate-900">{{ service.short_name }} questions.</h2>
+  <div class="mt-8 divide-y divide-slate-200 border-y border-slate-200">
+    {% for faq in service.faqs %}
+    <details class="group py-5" {% if loop.first %}open{% endif %}>
+      <summary class="cursor-pointer list-none font-display text-2xl font-bold uppercase tracking-wide text-slate-900">
+        <span class="flex items-start justify-between gap-4">
+          {{ faq.question }}
+          <span class="text-amber-500 group-open:hidden" aria-hidden="true">+</span>
+          <span class="hidden text-amber-500 group-open:inline" aria-hidden="true">–</span>
+        </span>
+      </summary>
+      <p class="mt-3 max-w-3xl leading-7 text-slate-700">{{ faq.answer }}</p>
+    </details>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="border-t border-slate-200 bg-white">
+  <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+    <p class="text-lg font-semibold text-slate-900">Serving <span data-geo-city>Metro Atlanta &amp; North/Central Georgia</span> (100+ Mile Radius)</p>
+  </div>
+</section>
+
+<section class="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+  <h2 class="font-display text-4xl font-bold uppercase leading-none tracking-wide text-slate-900">Other trades.</h2>
+  <ul class="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+    {% for item in services if item.slug != service.slug %}
+    <li>
+      <a href="/services/{{ item.slug }}" class="block border border-slate-200 bg-white p-4 hover:border-slate-900">
+        <span class="text-slate-900">{{ icon(item.icon, "h-6 w-6") }}</span>
+        <span class="mt-3 block font-display text-2xl font-bold uppercase leading-none tracking-wide text-slate-900">{{ item.title }}</span>
+      </a>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+
+<section id="estimate" class="border-t border-slate-200 bg-slate-100">
+  <div class="mx-auto grid max-w-7xl gap-10 px-4 py-16 sm:px-6 lg:grid-cols-12 lg:px-8">
+    <div class="lg:col-span-5">
+      <p class="text-xs font-bold uppercase tracking-[0.22em] text-amber-600">Free estimate</p>
+      <h2 class="mt-3 font-display text-5xl font-bold uppercase leading-none tracking-wide text-slate-900">Request {{ service.title|lower }} pricing.</h2>
+      <p class="mt-4 leading-7 text-slate-700">The trade is already selected. Choose the city, describe the house, and a project manager will call you. Or call <a href="tel:+14706847415" class="font-bold text-slate-900 underline">470-684-7415</a>.</p>
+    </div>
+    <div class="border-t-4 border-amber-500 bg-white p-6 shadow-sm lg:col-span-7 sm:p-8">
+      {% include "partials/estimate_form.html" %}
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,229 @@
+{% extends "base.html" %}
+{% from "partials/icons.html" import icon %}
+
+{% block content %}
+<section class="blueprint text-white">
+  <div class="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
+    <nav aria-label="Breadcrumb" class="text-sm text-slate-300">
+      <ol class="flex flex-wrap items-center gap-2">
+        <li><a href="/" class="hover:text-amber-400">Home</a></li>
+        <li aria-hidden="true">/</li>
+        <li><a href="/services/{{ service.slug }}" class="hover:text-amber-400">{{ service.title }}</a></li>
+        <li aria-hidden="true">/</li>
+        <li aria-current="page" class="text-white">{{ city.name }}, GA</li>
+      </ol>
+    </nav>
+    <div class="mt-8 grid items-start gap-10 lg:grid-cols-12">
+      <div class="lg:col-span-7">
+        <p class="text-xs font-bold uppercase tracking-[0.22em] text-amber-400">Full-service remodeling contractor</p>
+        <h1 class="mt-4 font-display text-5xl font-extrabold uppercase leading-[0.92] tracking-wide sm:text-6xl">{{ service.title }} in {{ city.name }}, GA. <span class="mt-3 block text-2xl font-bold normal-case tracking-normal text-amber-400 sm:text-3xl">{{ city.county }} · ZIP {{ city.zip_codes|join(", ") }}</span></h1>
+        <p class="mt-6 text-lg leading-8 text-slate-200">{{ city.local_intro }}</p>
+        <p class="mt-4 leading-7 text-slate-300">{{ service.hero_subheadline }}</p>
+        <div class="mt-8 flex flex-col gap-3 sm:flex-row">
+          <a href="tel:+14706847415" class="inline-flex items-center justify-center bg-amber-500 px-5 py-3 font-bold text-slate-900 hover:bg-amber-400">Call 470-684-7415</a>
+          <a href="#estimate" class="inline-flex items-center justify-center border border-white/30 px-5 py-3 font-bold text-white hover:border-amber-500 hover:text-amber-400">Free {{ service.short_name }} estimate in {{ city.name }}</a>
+        </div>
+      </div>
+      <div id="estimate" class="border-t-4 border-amber-500 bg-white p-6 text-slate-800 shadow-2xl lg:col-span-5 sm:p-8">
+        <p class="text-xs font-bold uppercase tracking-[0.2em] text-amber-600">Free on-site estimate</p>
+        <h2 class="mt-2 font-display text-4xl font-bold uppercase leading-none tracking-wide text-slate-900">{{ service.short_name }} in {{ city.name }}.</h2>
+        <p class="mt-3 text-sm leading-6 text-slate-600">The trade and the city are captured with this request. Add your name, phone, and what the house is doing.</p>
+        <div class="mt-6">
+          {% include "partials/estimate_form.html" %}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="border-b border-slate-200 bg-white">
+  <div class="mx-auto grid max-w-7xl gap-px bg-slate-200 sm:grid-cols-2 lg:grid-cols-4">
+    <div class="bg-white p-5">
+      <h2 class="text-xs font-bold uppercase tracking-[0.16em] text-amber-600">City</h2>
+      <p class="mt-2 font-display text-3xl font-bold uppercase leading-none text-slate-900">{{ city.name }}, {{ city.state }}</p>
+    </div>
+    <div class="bg-white p-5">
+      <h2 class="text-xs font-bold uppercase tracking-[0.16em] text-amber-600">County</h2>
+      <p class="mt-2 font-display text-3xl font-bold uppercase leading-none text-slate-900">{{ city.county }}</p>
+    </div>
+    <div class="bg-white p-5">
+      <h2 class="text-xs font-bold uppercase tracking-[0.16em] text-amber-600">ZIP codes</h2>
+      <p class="mt-2 text-lg font-semibold text-slate-900">{{ city.zip_codes|join(", ") }}</p>
+    </div>
+    <div class="bg-white p-5">
+      <h2 class="text-xs font-bold uppercase tracking-[0.16em] text-amber-600">Base of operations</h2>
+      <p class="mt-2 text-lg font-semibold text-slate-900">{{ company.base_location }}</p>
+    </div>
+  </div>
+</section>
+
+<section class="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+  <div class="grid gap-10 lg:grid-cols-12">
+    <div class="lg:col-span-4">
+      <p class="text-amber-600">{{ icon(service.icon, "h-10 w-10") }}</p>
+      <h2 class="mt-4 font-display text-4xl font-bold uppercase leading-none tracking-wide text-slate-900">{{ service.short_name }} for houses and light commercial buildings in {{ city.name }}.</h2>
+    </div>
+    <div class="lg:col-span-8 space-y-4 text-base leading-7 text-slate-700">
+      {% for paragraph in service.overview %}
+      <p>{{ paragraph }}</p>
+      {% endfor %}
+      <p>
+        In {{ city.name }}, that work is scheduled against {{ city.county }} parcels and the neighborhoods we actually drive: {{ city.neighborhoods|join(", ") }}.
+        Mailing ZIP codes {{ city.zip_codes|join(", ") }} are the ones we see on these calls. Where a ZIP code is shared with a neighboring city, the parcel decides the building department, not the post office.
+        Solid Remodeling &amp; Reconstruction LLC runs the job from Smyrna and Marietta. Serving Metro Atlanta &amp; North/Central Georgia (100+ Mile Radius).
+      </p>
+      <p><strong class="text-slate-900">Project types.</strong> {{ service.project_types }}.</p>
+      <p><strong class="text-slate-900">Typical duration.</strong> {{ service.typical_duration }}</p>
+      <p><strong class="text-slate-900">Permits in {{ city.name }}.</strong> {{ service.permit_note }}</p>
+    </div>
+  </div>
+</section>
+
+<section class="border-y border-slate-200 bg-white">
+  <div class="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+    <h2 class="font-display text-4xl font-bold uppercase leading-none tracking-wide text-slate-900">What we do on a {{ service.short_name }} project in {{ city.county }}.</h2>
+    <div class="mt-8 grid gap-4 md:grid-cols-2">
+      {% for sub in service.subservices %}
+      <article class="border border-slate-200 border-t-4 border-t-amber-500 p-6">
+        <p class="font-display text-2xl font-bold text-amber-500">{{ "%02d"|format(loop.index) }}</p>
+        <h3 class="mt-2 font-display text-3xl font-bold uppercase leading-none tracking-wide text-slate-900">{{ sub.name }}</h3>
+        <p class="mt-3 text-sm leading-6 text-slate-700">{{ sub.description }}</p>
+        <p class="mt-3 text-sm leading-6 text-slate-700">On a {{ city.name }} job this scope is measured on site, including access in {{ city.neighborhoods[0] }} and the other neighborhoods listed on this page, before materials are ordered.</p>
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+  <h2 class="font-display text-4xl font-bold uppercase leading-none tracking-wide text-slate-900">Materials and specifications for {{ city.name }} jobs.</h2>
+  <p class="mt-4 max-w-3xl leading-7 text-slate-600">Georgia humidity, wind-driven rain, and the age of the housing in {{ city.county }} decide the assembly. The product line is named on your estimate.</p>
+  <div class="mt-8 overflow-hidden border border-slate-200 bg-white">
+    {% for material in service.materials %}
+    <div class="grid gap-2 border-b border-slate-200 px-5 py-5 last:border-b-0 md:grid-cols-12 md:gap-6">
+      <h3 class="font-display text-2xl font-bold uppercase leading-none tracking-wide text-slate-900 md:col-span-4">{{ material.name }}</h3>
+      <p class="text-sm leading-6 text-slate-700 md:col-span-8">{{ material.spec }}</p>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="bg-slate-900 text-white">
+  <div class="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+    <h2 class="font-display text-4xl font-bold uppercase leading-none tracking-wide">How a {{ service.short_name }} project runs in {{ city.name }}.</h2>
+    <p class="mt-4 max-w-3xl text-slate-300 leading-7">The sequence below is the one we use on {{ city.name }} properties in {{ city.county }}. Inspections are booked with the city when the parcel is inside the limits and with the county when it is not.</p>
+    <ol class="mt-8 grid gap-4 lg:grid-cols-5">
+      {% for step in service.process_steps %}
+      <li class="border border-white/10 bg-white/5 p-5">
+        <p class="font-display text-3xl font-bold text-amber-400">{{ "%02d"|format(loop.index) }}</p>
+        <h3 class="mt-3 font-display text-2xl font-bold uppercase leading-none tracking-wide">{{ step.title }}</h3>
+        <p class="mt-3 text-sm leading-6 text-slate-300">{{ step.detail }}</p>
+      </li>
+      {% endfor %}
+    </ol>
+  </div>
+</section>
+
+<section class="bg-amber-500">
+  <div class="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+    <h2 class="font-display text-4xl font-bold uppercase leading-none tracking-wide text-slate-900">Warranty on {{ city.name }} labor.</h2>
+    <p class="mt-4 max-w-4xl text-base leading-7 text-slate-900">{{ service.warranty }}</p>
+  </div>
+</section>
+
+<section class="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+  <div class="grid gap-10 lg:grid-cols-12">
+    <div class="lg:col-span-5">
+      <h2 class="font-display text-4xl font-bold uppercase leading-none tracking-wide text-slate-900">Neighborhoods and ZIP codes in {{ city.name }}.</h2>
+      <p class="mt-4 leading-7 text-slate-700">Tell us the neighborhood when you request the estimate. Access, ladder reach, and where a dumpster can sit change between {{ city.neighborhoods[0] }} and {{ city.neighborhoods[-1] }}.</p>
+      <a href="/areas/{{ city.slug }}" class="mt-6 inline-flex font-bold text-slate-900 underline">All trades in {{ city.name }}, GA</a>
+    </div>
+    <div class="lg:col-span-7 grid gap-6 sm:grid-cols-2">
+      <div class="border border-slate-200 bg-white p-5">
+        <h3 class="text-xs font-bold uppercase tracking-[0.16em] text-amber-600">ZIP codes we serve here</h3>
+        <ul class="mt-4 space-y-2">
+          {% for zip_code in city.zip_codes %}
+          <li class="font-display text-3xl font-bold uppercase leading-none text-slate-900">{{ zip_code }}</li>
+          {% endfor %}
+        </ul>
+      </div>
+      <div class="border border-slate-200 bg-white p-5">
+        <h3 class="text-xs font-bold uppercase tracking-[0.16em] text-amber-600">Neighborhoods</h3>
+        <ul class="mt-4 space-y-2">
+          {% for neighborhood in city.neighborhoods %}
+          <li class="font-semibold text-slate-900">{{ neighborhood }}</li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="border-t border-slate-200 bg-white">
+  <div class="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+    <h2 class="font-display text-4xl font-bold uppercase leading-none tracking-wide text-slate-900">{{ service.short_name }} questions from {{ city.name }} owners.</h2>
+    <div class="mt-8 divide-y divide-slate-200 border-y border-slate-200">
+      {% for faq in faqs %}
+      <details class="group py-5" {% if loop.first %}open{% endif %}>
+        <summary class="cursor-pointer list-none font-display text-2xl font-bold uppercase tracking-wide text-slate-900">
+          <span class="flex items-start justify-between gap-4">
+            {{ faq.question }}
+            <span class="text-amber-500 group-open:hidden" aria-hidden="true">+</span>
+            <span class="hidden text-amber-500 group-open:inline" aria-hidden="true">–</span>
+          </span>
+        </summary>
+        <p class="mt-3 max-w-3xl leading-7 text-slate-700">{{ faq.answer }}</p>
+      </details>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+  <h2 class="font-display text-4xl font-bold uppercase leading-none tracking-wide text-slate-900">Other trades in {{ city.name }}, GA.</h2>
+  <ul class="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+    {% for item in services if item.slug != service.slug %}
+    <li>
+      <a href="/{{ item.slug }}/{{ city.slug }}" class="block border border-slate-200 bg-white p-4 hover:border-amber-500">
+        <span class="text-slate-900">{{ icon(item.icon, "h-6 w-6") }}</span>
+        <span class="mt-3 block font-semibold text-slate-900">{{ item.title }} in {{ city.name }}, GA</span>
+      </a>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+
+<section class="border-t border-slate-200 bg-slate-50">
+  <div class="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+    <h2 class="font-display text-4xl font-bold uppercase leading-none tracking-wide text-slate-900">{{ service.title }} in nearby cities.</h2>
+    <ul class="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      {% for nearby in nearby_cities %}
+      <li>
+        <a href="/{{ service.slug }}/{{ nearby.slug }}" class="block border border-slate-200 bg-white p-4 hover:border-amber-500">
+          <span class="block font-semibold text-slate-900">{{ service.title }} in {{ nearby.name }}, GA</span>
+          <span class="mt-1 block text-sm text-slate-600">{{ nearby.county }} · {{ nearby.zip_codes|join(", ") }}</span>
+        </a>
+      </li>
+      {% endfor %}
+    </ul>
+    <p class="mt-6 text-sm text-slate-600">
+      <a href="/services/{{ service.slug }}" class="font-bold text-slate-900 underline">All cities for {{ service.title }}</a>
+      ·
+      <a href="/areas/{{ city.slug }}" class="font-bold text-slate-900 underline">{{ city.name }} city page</a>
+    </p>
+  </div>
+</section>
+
+<section class="bg-slate-900 text-white">
+  <div class="mx-auto flex max-w-7xl flex-col items-start justify-between gap-6 px-4 py-12 sm:px-6 lg:flex-row lg:items-center lg:px-8">
+    <div>
+      <h2 class="font-display text-4xl font-bold uppercase leading-none tracking-wide sm:text-5xl">Ready for a {{ service.short_name }} estimate in {{ city.name }}?</h2>
+      <p class="mt-3 max-w-xl text-slate-300">Call 470-684-7415 or use the form at the top of this page. The request stays tied to {{ service.title }} in {{ city.name }}, {{ city.state }}.</p>
+    </div>
+    <div class="flex flex-col gap-3 sm:flex-row">
+      <a href="tel:+14706847415" class="inline-flex items-center justify-center bg-amber-500 px-5 py-3 font-bold text-slate-900 hover:bg-amber-400">Call 470-684-7415</a>
+      <a href="#estimate" class="inline-flex items-center justify-center border border-white/30 px-5 py-3 font-bold text-white hover:border-amber-500">Request Free Estimate</a>
+    </div>
+  </div>
+</section>
+{% endblock %}
